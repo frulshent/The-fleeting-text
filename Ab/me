@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>The Fleeting Text</title>
+<link rel="icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/3/39/Icon-Favicon.png">
+<style>
+  html, body {
+    margin:0;
+    padding:0;
+    width:100%;
+    height:100%;
+    background:#fff;
+    overflow:hidden;
+    font-family: Arial, sans-serif;
+    cursor: default;
+  }
+
+  #fleeingText {
+    position: absolute;
+    font-size: 12px; 
+    color: #000;
+    font-weight: bold;
+    user-select: none;
+    pointer-events: none;
+    white-space: nowrap;
+    transition: left 0.05s linear, top 0.05s linear;
+  }
+</style>
+</head>
+<body>
+
+<div id="fleeingText">It was the only game that nobody made.</div>
+
+<script>
+const text = document.getElementById('fleeingText');
+const speed = 350; 
+const threshold = 120; 
+
+// Initialisation
+function randomPosition(){
+  const maxX = window.innerWidth - text.offsetWidth;
+  const maxY = window.innerHeight - text.offsetHeight;
+  text.style.left = Math.random()*maxX + 'px';
+  text.style.top = Math.random()*maxY + 'px';
+}
+randomPosition();
+
+// Fuite réactive
+document.addEventListener('mousemove', e=>{
+  const rect = text.getBoundingClientRect();
+  const textX = rect.left + rect.width/2;
+  const textY = rect.top + rect.height/2;
+  const dx = e.clientX - textX;
+  const dy = e.clientY - textY;
+  const distance = Math.sqrt(dx*dx + dy*dy);
+
+  if(distance < threshold){
+    // Déplacement opposé à la souris
+    const angle = Math.atan2(dy, dx) + Math.PI + (Math.random()-0.5);
+    let moveX = Math.cos(angle) * speed;
+    let moveY = Math.sin(angle) * speed;
+
+    let newX = rect.left + moveX;
+    let newY = rect.top + moveY;
+
+    // Limites écran
+    newX = Math.max(0, Math.min(window.innerWidth - rect.width, newX));
+    newY = Math.max(0, Math.min(window.innerHeight - rect.height, newY));
+
+    text.style.left = newX + 'px';
+    text.style.top = newY + 'px';
+  }
+});
+
+// Déplacement aléatoire léger pour chaos
+setInterval(()=>{
+  const rect = text.getBoundingClientRect();
+  let newX = rect.left + (Math.random()-0.5)*50;
+  let newY = rect.top + (Math.random()-0.5)*50;
+  newX = Math.max(0, Math.min(window.innerWidth - rect.width, newX));
+  newY = Math.max(0, Math.min(window.innerHeight - rect.height, newY));
+  text.style.left = newX + 'px';
+  text.style.top = newY + 'px';
+}, 4000);
+</script>
+
+</body>
+</html>
+
