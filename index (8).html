@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>The Fleeting Text</title>
+
+<!-- Favicon du site -->
+<link rel="icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/3/39/Icon-Favicon.png">
+
+<style>
+  html, body {
+    margin:0;
+    padding:0;
+    width:100%;
+    height:100%;
+    background:#fff; /* Fond blanc */
+    overflow:hidden;
+    font-family: Arial, sans-serif;
+    cursor: default;
+  }
+
+  #fleeingText {
+    position: absolute;
+    font-size: 12px; /* Texte plus petit */
+    color: #000;
+    font-weight: bold;
+    user-select: none;
+    pointer-events: none;
+    white-space: nowrap;
+    transition: left 0.1s linear, top 0.1s linear;
+  }
+</style>
+</head>
+<body>
+
+<div id="fleeingText">It was the only game that nobody made.</div>
+
+<script>
+const text = document.getElementById('fleeingText');
+const speed = 300; // distance à fuir
+const threshold = 120; // distance de détection
+
+function randomPosition() {
+  const maxX = window.innerWidth - text.offsetWidth;
+  const maxY = window.innerHeight - text.offsetHeight;
+  const x = Math.random() * maxX;
+  const y = Math.random() * maxY;
+  text.style.left = x + 'px';
+  text.style.top = y + 'px';
+}
+randomPosition();
+
+// Faire fuir le texte si la souris s'approche
+document.addEventListener('mousemove', e => {
+  const mouseX = e.clientX;
+  const mouseY = e.clientY;
+  const rect = text.getBoundingClientRect();
+  const textX = rect.left + rect.width/2;
+  const textY = rect.top + rect.height/2;
+
+  const dx = mouseX - textX;
+  const dy = mouseY - textY;
+  const distance = Math.sqrt(dx*dx + dy*dy);
+
+  if(distance < threshold){
+    // direction opposée + légère variation aléatoire
+    const angle = Math.atan2(dy, dx) + Math.PI + (Math.random()-0.5);
+    let moveX = Math.cos(angle) * speed;
+    let moveY = Math.sin(angle) * speed;
+
+    let newX = rect.left + moveX;
+    let newY = rect.top + moveY;
+
+    // Limites écran
+    newX = Math.max(0, Math.min(window.innerWidth - rect.width, newX));
+    newY = Math.max(0, Math.min(window.innerHeight - rect.height, newY));
+
+    text.style.left = newX + 'px';
+    text.style.top = newY + 'px';
+  }
+});
+
+// Déplacement léger aléatoire pour chaos supplémentaire
+setInterval(() => {
+  const rect = text.getBoundingClientRect();
+  let newX = rect.left + (Math.random()-0.5)*50;
+  let newY = rect.top + (Math.random()-0.5)*50;
+
+  newX = Math.max(0, Math.min(window.innerWidth - rect.width, newX));
+  newY = Math.max(0, Math.min(window.innerHeight - rect.height, newY));
+
+  text.style.left = newX + 'px';
+  text.style.top = newY + 'px';
+}, 4000);
+</script>
+
+</body>
+</html>
+
+</body>
+</html>
